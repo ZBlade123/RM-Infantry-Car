@@ -6,6 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="UiChecks/**/*.cs" />
     <Compile Include="..\RmProtocol.cs" Link="RmProtocol.cs" />
+    <Compile Include="..\RemoteControlState.cs" Link="RemoteControlState.cs" />
   </ItemGroup>
 </Project>

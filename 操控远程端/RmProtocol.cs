@@ -18,6 +18,7 @@ internal sealed class RmProtocol
     private readonly List<byte> buffer = [];
     private readonly List<byte> textBuffer = [];
     private byte sequence;
+    private long lastInputMs;
 
     public event Action<string>? TextReceived;
 
@@ -55,8 +56,13 @@ internal sealed class RmProtocol
 
     public byte[] BuildToggle(byte command, bool enabled) => Build(command, [enabled ? (byte)1 : (byte)0]);
 
-    public IReadOnlyList<RmFrame> Feed(ReadOnlySpan<byte> input)
+    public IReadOnlyList<RmFrame> Feed(ReadOnlySpan<byte> input) => Feed(input, Environment.TickCount64);
+
+    public IReadOnlyList<RmFrame> Feed(ReadOnlySpan<byte> input, long nowMs)
     {
+        // Match the firmware's 50ms inter-byte timeout; a damaged length must not hide later PONGs.
+        if (buffer.Count > 0 && nowMs - lastInputMs > 50) buffer.Clear();
+        lastInputMs = nowMs;
         buffer.AddRange(input.ToArray());
         var frames = new List<RmFrame>();
         while (true)
@@ -135,7 +141,7 @@ internal sealed record RmTelemetry(ushort BatteryMv, short Vx, short Vy, short W
 {
     public static RmTelemetry? Parse(byte[] payload)
     {
-        if (payload.Length < 18) return null;
+        if (payload.Length != 20) return null;
         return new RmTelemetry(
             BinaryPrimitives.ReadUInt16LittleEndian(payload),
             BinaryPrimitives.ReadInt16LittleEndian(payload.AsSpan(2)),
@@ -146,4 +152,9 @@ internal sealed record RmTelemetry(ushort BatteryMv, short Vx, short Vy, short W
             payload[10], payload[11],
             BinaryPrimitives.ReadUInt32LittleEndian(payload.AsSpan(12)));
     }
+
+    public bool LinkAlive => (Flags & 0x01) != 0;
+    public bool LowVoltage => (Flags & 0x02) != 0;
+    public bool BootLocked => (Flags & 0x04) != 0;
+    public bool BatteryValid => (Flags & 0x10) != 0;
 }
