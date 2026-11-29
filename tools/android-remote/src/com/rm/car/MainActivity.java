@@ -42,7 +42,7 @@ import java.util.UUID;
 import java.util.concurrent.LinkedBlockingQueue;
 
 /**
- * RM infantry car remote, bluetooth SPP (HC-05 / JDY31), two-stick layout.
+ * RM infantry car remote, Bluetooth SPP (JDY-31 on this vehicle), two-stick layout.
  *
  *   left stick  : translation (push forward = 前进, left = 横移)
  *   right stick : gimbal (left/right = 偏航, up/down = 俯仰)
@@ -56,7 +56,7 @@ import java.util.concurrent.LinkedBlockingQueue;
  *   s deg10     gimbal pitch 100..1700  (smaller = 抬头)
  *   f / f1      fire burst 3 / single
  *   g           status report  -> "gimbal yaw=90.0 pitch=60.0 homing=0 follow=0"
- *   RM 3.8 replies to a ping with a binary frame, separate from text logs.
+ *   p           ping -> "RM-INFANTRY-CAR"
  *   follow 0|1  chassis follows gimbal yaw
  *
  * Protocol RS05 (@): @PING @ARM @F @B @L @R @FL @FR @BL @BR @S @! @SPEED=n
@@ -83,7 +83,7 @@ public class MainActivity extends Activity {
     private static final int C_GIMBAL = Color.parseColor("#f0a341");
 
     private BluetoothAdapter adapter;
-    private volatile BluetoothSocket socket;
+    private BluetoothSocket socket;
     private volatile OutputStream out;
     private Thread readThread, writeThread;
 
@@ -357,9 +357,9 @@ public class MainActivity extends Activity {
                 "【单发】只打一发，用于点射。\n\n" +
                 "底部【慢/中/快】摇杆最大输出 300/600/1000，上场先慢后快。\n" +
                 "【查状态】读一次云台角度，显示在左上“车回传”。\n" +
-                "【握手】RM 3.8 返回二进制回包；此文本日志不能验证它。\n" +
+                "本车模块是 JDY-31 SPP。显示“通道已打开”仅表示手机建立了蓝牙连接。\n" +
                 "【协议】本仓库固件选 RM；@ 那套桥接固件选 @。\n\n" +
-                "顶部显示手机蓝牙通道状态。车回传里的角度是软件报告值，不是实测位置。";
+                "车回传显示主控报告的文本。此版本没有四轮实际转速读数。";
         new AlertDialog.Builder(this)
                 .setTitle("按键说明")
                 .setMessage(msg)
@@ -525,7 +525,7 @@ public class MainActivity extends Activity {
     private void toggleFollow() {
         followOn = !followOn;
         sendLine("follow " + (followOn ? "1" : "0"));
-        logLine(followOn ? "本地跟随选择：开（未确认）" : "本地跟随选择：关（未确认）");
+        if (statusView != null) statusView.setText(followOn ? "跟随开" : "跟随关");
     }
 
     /** 50 ms heartbeat: keeps the velocity target alive while a stick is off centre. */
@@ -597,14 +597,9 @@ public class MainActivity extends Activity {
                     socket = s;
                     out = s.getOutputStream();
                     final String name = dev.getName();
-                    final BluetoothSocket opened = s;
                     prefs().edit().putString(PREF_MAC, dev.getAddress()).apply();
                     ui.post(new Runnable() {
-                        public void run() {
-                            if (socket != opened) return;
-                            statusView.setText("蓝牙通道已打开：" + name);
-                            rxView.setText("车回传：尚无文本");
-                        }
+                        public void run() { statusView.setText("SPP 通道已打开：" + name); }
                     });
                     logLine("connected");
                     sendLine(proto == PROTO_RM ? "p" : "@PING");
@@ -631,18 +626,13 @@ public class MainActivity extends Activity {
                         logLine("RX " + line);
                         final String t = line.trim();
                         ui.post(new Runnable() {
-                            public void run() { if (socket == s) onRxLine(t); }
+                            public void run() { onRxLine(t); }
                         });
                     }
                 } catch (Exception e) {
                     logLine("reader stopped: " + e.getMessage());
-                } finally {
                     ui.post(new Runnable() {
-                        public void run() {
-                            if (socket != s) return;
-                            statusView.setText("接收已结束");
-                            rxView.setText("车回传：当前状态未知");
-                        }
+                        public void run() { statusView.setText("链路断开"); }
                     });
                 }
             }
@@ -653,14 +643,17 @@ public class MainActivity extends Activity {
 
     private void onRxLine(String t) {
         if (rxView != null) rxView.setText("车回传：" + (t.length() > 44 ? t.substring(0, 44) : t));
-        if (t.indexOf("RM-INFANTRY-CAR") >= 0 || t.startsWith("PONG")) return;
-        if (t.indexOf("yaw=") >= 0) {
+        if (t.indexOf("RM-INFANTRY-CAR") >= 0) statusView.setText("已收到设备文本");
+        else if (t.startsWith("PONG")) statusView.setText("已收到文本回包");
+        else if (t.indexOf("yaw=") >= 0) {
             Double y = numberAfter(t, "yaw=");
             Double p = numberAfter(t, "pitch=");
             if (y != null) yaw10 = (int) Math.round(y.doubleValue() * 10.0);
             if (p != null) pitch10 = (int) Math.round(p.doubleValue() * 10.0);
             Double f = numberAfter(t, "follow=");
             if (f != null) followOn = f.doubleValue() != 0.0;
+            statusView.setText("偏航 " + (yaw10 / 10) + "°  俯仰 " + (pitch10 / 10) + "°"
+                    + (followOn ? "  跟随中" : ""));
         }
     }
 
@@ -688,7 +681,6 @@ public class MainActivity extends Activity {
             readThread = null;
         }
         if (statusView != null) statusView.setText("未连接");
-        if (rxView != null) rxView.setText("车回传：-");
         logLine("disconnected");
     }
 

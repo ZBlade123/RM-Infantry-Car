@@ -99,7 +99,7 @@ static void motor_pwm_init(void)
 #if (RM_RR_DIR_ALT != 0)
     GPIO_InitTypeDef g;
 
-    /* 总线云台占了 PB10/PB11：RR 方向脚改到 PA15/PB1，PA15 需先关 JTAG 留 SWD */
+    /* 右后轮使用 rm_config.h 中选定的两路方向脚；此配置保留 SWD 调试。 */
     __HAL_RCC_AFIO_CLK_ENABLE();
     __HAL_AFIO_REMAP_SWJ_NOJTAG();
 
