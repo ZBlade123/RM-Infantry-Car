@@ -40,7 +40,7 @@ if ($LASTEXITCODE -ne 0) { throw 'd8 failed' }
 # 3) aapt2 link -> base.apk
 $baseApk = Join-Path $build 'base.apk'
 & (Join-Path $btDir 'aapt2.exe') link -o $baseApk --manifest (Join-Path $root 'AndroidManifest.xml') `
-    -I $ajar --min-sdk-version 21 --target-sdk-version 34 --version-code 4 --version-name 2.1
+    -I $ajar --min-sdk-version 21 --target-sdk-version 34
 if ($LASTEXITCODE -ne 0) { throw 'aapt2 link failed' }
 
 # 4) inject classes.dex

@@ -40,7 +40,9 @@ internal sealed class MainForm : Form
         ClientSize = new Size(1160, 720); MinimumSize = new Size(1020, 700);
         StartPosition = FormStartPosition.CenterScreen; BackColor = Background; ForeColor = Ink;
         Font = new Font("Microsoft YaHei UI", 10); KeyPreview = true;
-        BuildLayout(); state.Reset(Environment.TickCount64, true); RefreshPorts();
+        BuildLayout();
+        AddLog("电脑端构建：" + typeof(MainForm).Module.ModuleVersionId.ToString("N")[..12]);
+        state.Reset(Environment.TickCount64, true); RefreshPorts();
         refresh.Click += (_, _) => RefreshPorts();
         connect.Click += async (_, _) => { if (linked) await DisconnectAsync("已断开"); else await ConnectAsync(); };
         offline.CheckedChanged += (_, _) =>
@@ -246,7 +248,8 @@ internal sealed class MainForm : Form
             version.Text = offline.Checked ? "固件：离线，无硬件数据" : "固件：" + state.Version;
             if (state.Telemetry is { } t)
             {
-                controller.Text = t.LowVoltage ? "主控：欠压停车" : t.BootLocked ? "主控：启动锁定" : !t.LinkAlive ? "主控：链路失联" : "主控：已就绪";
+                controller.Text = t.LowVoltage ? "主控：欠压停车" : t.BootLocked ? "主控：启动锁定" : !t.LinkAlive ? "主控：链路失联" :
+                    state.Ready(now) ? "主控：已就绪" : "主控：有遥测，未就绪";
                 battery.Text = t.BatteryValid ? $"电池：{t.BatteryMv / 1000.0:0.00} V" : "电池：电压检测未接入";
                 actualVelocity.Text = $"底盘指令：VX {t.Vx}\nVY {t.Vy} / WZ {t.Wz}";
                 reported.Text = $"软件报告角：\nYaw {t.Yaw10 / 10.0:0.0}° / Pitch {t.Pitch10 / 10.0:0.0}°";

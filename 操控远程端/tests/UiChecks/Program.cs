@@ -31,6 +31,14 @@ internal static class Program
             Check("aim remains usable with expanded log", ((Control)Field(form, "aim")).Height >= 60);
             logs.Checked = false;
         }
+        var offlineToggle = (CheckBox)Field(form, "offline");
+        offlineToggle.Checked = false;
+        var stamp = Environment.TickCount64;
+        state.AcceptTelemetry(new RmTelemetry(0, 0, 0, 0, 0, 0, 0, 1, 0), stamp);
+        Call(form, "Render");
+        Check("telemetry without a verified PONG cannot display a ready controller",
+            ((Label)Field(form, "controller")).Text != "主控：已就绪");
+        offlineToggle.Checked = true;
         state.Reset(Environment.TickCount64, true); Check("offline starts stopped", state.Stopped);
         Call(form, "ResumeControl");
         Check("explicit resume works", !state.Stopped);

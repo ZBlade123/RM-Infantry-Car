@@ -13,7 +13,7 @@
 - [云台套件说明](docs/云台套件说明.md)：总线兼容性、供电与小步标定。
 - [发射机构](docs/发射机构.md)：低端 MOS 接法和保护器件核对。
 - [烧写固件](docs/烧写固件.md)、[调试指令](docs/调试指令.md)、[电脑操控与图传](docs/电脑操控与图传.md)。
-- 手机遥控 App：[tools/android-remote](tools/android-remote/README.md)（按住即发、松手停车，APK 16KB）。
+- [安卓端源码及版本](tools/android-remote/README.md)：现有 V4 安装包的显示版本是 2.1；V5 源码是 5.0。电脑 COM8、手机回显与实车验收状态见[通信复核记录](docs/修订与验收记录.md)。
 - [新手指南：PowerShell 与工具](docs/新手指南_PowerShell与工具.md)：第一次用命令行的人先看这个（怎么跑 tests、怎么连车）。
 - [修订与验收记录](docs/修订与验收记录.md)：已运行的检查与尚未完成的实车验收。
 

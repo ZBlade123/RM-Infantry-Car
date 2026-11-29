@@ -122,27 +122,13 @@ powershell -ExecutionPolicy Bypass -File tools\pc_remote.ps1 -List
 
 会列出 `COM7  蓝牙链接上的标准串行 (COM7)` 之类。**记下带"传出"的那个号。**
 
-### 第二步：不确定哪个能通就自动试
+### 第二步：区分列出端口和打开端口
 
-```powershell
-powershell -ExecutionPolicy Bypass -File tools\pc_remote.ps1 -Probe
-```
+枚举显示 COM 号，只说明系统列出了这个名字。若日志在“已打开”前就报错，则当次还没有开始固件握手。旧 `-Probe` 会向设备写入数据，而且按文本行判定结果，不应作为只读检查。
 
-它会挨个串口发一个 `p`，谁回 `RM-INFANTRY-CAR` 就是它。
-（战车**没上电**时，列表里的 COM 是配对留下的"幽灵"，会报 `The port 'COM3' does not exist.`，正常。）
+### 第三步：区分文本和二进制接收记录
 
-### 第三步：先发一条指令确认固件活着
-
-```powershell
-powershell -ExecutionPolicy Bypass -File tools\rm_send.ps1 -Port COM7 -Cmd "p"
-```
-
-回 `RM-INFANTRY-CAR 3.6` → 通了。再试点动（车**架空**）：
-
-```powershell
-powershell -ExecutionPolicy Bypass -File tools\rm_send.ps1 -Port COM7 -Cmd "m 0 200"
-powershell -ExecutionPolicy Bypass -File tools\rm_send.ps1 -Port COM7 -Cmd "x"
-```
+本仓库 3.8 固件的版本回包是二进制 PONG，不是旧示例的版本文本。只有历史会话的回包时，不能推断重新烧录后操作成功。参见[通信复核记录](修订与验收记录.md)。
 
 ### 第四步：演练键盘映射（不发数据）
 
