@@ -1,8 +1,0 @@
-keil-out/
-DebugConfig/
-*.uvguix.*
-*.lst
-release/*.axf
-*.keystore
-*.p12
-*.pass
