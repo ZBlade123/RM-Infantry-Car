@@ -49,10 +49,10 @@
 /* ==========================================================================
  * 内部变量
  * ========================================================================== */
-static volatile uint8_t  s_rx_buf[RM_UART_RX_BUF_SIZE];
-static volatile uint16_t s_rx_head;
-static volatile uint16_t s_rx_tail;
-static uint8_t           s_rx_byte;
+uint8_t  s_rx_buf[RM_UART_RX_BUF_SIZE];
+uint16_t s_rx_head;
+uint16_t s_rx_tail;
+uint8_t           s_rx_byte;
 
 static char    s_line[RM_LINE_BUF_SIZE];
 static uint8_t s_line_len;
@@ -106,7 +106,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
     if (huart->Instance == USART1)
     {
-        rx_push(s_rx_byte);
+				rx_push(s_rx_byte);
         (void)HAL_UART_Receive_IT(&huart1, &s_rx_byte, 1u);
     }
 #if (RM_ENABLE_KBM != 0)

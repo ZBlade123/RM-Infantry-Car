@@ -1,0 +1,24 @@
+{
+    "version":  "5.0",
+    "versionCode":  5,
+    "package":  "com.rm.car",
+    "label":  "RM步兵战车遥控",
+    "board":  "PCB1103",
+    "files":  [
+                  {
+                      "sha256":  "D3F7A4EB46758C8D82246270933B67C07D2F94D908FD2096810329DA42B5A30B",
+                      "name":  "RM步兵战车遥控.apk",
+                      "bytes":  24979
+                  },
+                  {
+                      "sha256":  "236CBD79A290FF8010C62720D68437BAF4AF412C4A8FA49C9863438F57F436B9",
+                      "name":  "Mecanum-Car.hex",
+                      "bytes":  59541
+                  },
+                  {
+                      "sha256":  "C643CDBBE9760FCA013664C1FB7BA60FB62D0118A3FFFA18D6DAAF26E0E90BF9",
+                      "name":  "README.md",
+                      "bytes":  1985
+                  }
+              ]
+}
