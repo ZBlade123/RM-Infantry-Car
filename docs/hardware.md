@@ -2,6 +2,20 @@
 
 主控 STM32F103C8T6（72 MHz，64 KB Flash / 20 KB RAM），底盘板 `降压麦轮 / PCB1103`，两颗 TB6612FNG，SGM2203-3.3 LDO，HC-05/JDY-31 蓝牙座，OLED 座，DC005 与 H1(5V)/H2(12V) 排针。
 
+## 系统框图
+
+```text
+主控 STM32F103C8T6 ──┬── TIM2 PA0/PA1/PA2/PA3 (PWM) ── TB6612FNG ×2 ── 4×310 电机
+(PCB1103)            ├── 方向脚 PA4..PA7 / PB12..PB13 / PA15-PB11
+                     ├── USART1 PA9/PA10 ── HC-05 / JDY-31 ── 手机 / 电脑
+                     ├── USART3 PB10 (只发) ── 总线舵机 Yaw/Pitch ── 6V BEC
+                     ├── PB14 ── HW-517 MOS ── 水弹波箱
+                     └── SWD (3V3/GND/SWDIO/SWCLK) ── ST-Link / DAP-Link
+
+电源：2S 7.4V 电池 → H2 ┬─ TB6612 VM
+                        ├─ MP1584 → 5V (H1：蓝牙/OLED/逻辑)
+                        └─ 6V ≥5A BEC → 总线舵机（单独一路，与电机线分开走）```
+
 ## 引脚
 
 | 功能 | 引脚 | 备注 |
@@ -48,3 +62,7 @@ PWM 舵机方案（`RM_GIMBAL_MODE=1`）不需要这两处改动，云台用 PA8
 4. 最后接舵机电源，`g` 看读数后再小角度动云台。
 
 完整版（含每颗电阻、Gerber 网络核对）见 [接线总表.md](接线总表.md) 与 [配件与PCB核对.md](配件与PCB核对.md)。
+
+## PCB 源文件
+
+`hardware/pcb/降压麦轮_2026-11-03.epro` 是嘉立创 EDA 工程，可直接打开核对网络表、封装与走线；与本文引脚表的差异以实板飞线为准。
