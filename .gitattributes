@@ -6,3 +6,5 @@
 *.hex -text
 *.apk -text
 *.axf -text
+# release 目录里的哈希清单要求逐字节一致
+release/** -text
